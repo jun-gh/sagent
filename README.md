@@ -11,6 +11,7 @@ An enterprise-grade, autonomous Ticket Triage AI multi-agent platform that inges
 
 - [System Architecture Overview](#system-architecture-overview)
   - [Key Technical Pillars](#key-technical-pillars)
+- [Core Technology Stack](#core-technology-stack)
 - [Hybrid RAG Search Architecture & Logic](#hybrid-rag-search-architecture--logic)
   - [1. Dual Search Engines](#1-dual-search-engines)
   - [2. Reciprocal Rank Fusion (RRF) Formula](#2-reciprocal-rank-fusion-rrf-formula)
@@ -68,6 +69,20 @@ An enterprise-grade, autonomous Ticket Triage AI multi-agent platform that inges
 2. **Resilience & Error Transparency**: All outbound Gemini calls are protected by a 3-retry exponential backoff with random jitter. Quota/rate-limit errors (HTTP 429) return typed JSON error envelopes (`RATE_LIMIT_EXCEEDED`) and surface contextual, dismissible UI banners.
 3. **Hybrid RAG**: Combines 768-dimensional dense vector embeddings (`gemini-embedding-001`) with PostgreSQL native `tsvector` full-text search using Reciprocal Rank Fusion (RRF) and Relative-Score Pruning.
 4. **Multi-Agent Orchestration**: Autonomous pipeline comprising `TriageAgent` (classification & query generation), `ResearcherAgent` (runbook retrieval), and `ResolutionAgent` (grounded response synthesis).
+
+---
+
+## Core Technology Stack
+
+| Layer | Technologies | Purpose |
+| :--- | :--- | :--- |
+| **Backend & API Runtime** | Python 3.11, FastAPI, Uvicorn, Pydantic v2, `httpx`, `tenacity` | Async REST microservice, strict schema validation, dynamic config, and 3x exponential backoff with jitter |
+| **AI Models & Orchestration** | Google Gemini API (`google-genai`), `gemini-embedding-001`, Custom Multi-Agent Pipeline | Dynamic LLM switching, 768-dim embeddings, and coordinated `TriageAgent` → `ResearcherAgent` → `ResolutionAgent` execution |
+| **Database & Hybrid RAG** | PostgreSQL 16 (Neon), `pgvector`, PostgreSQL FTS (`tsvector`), SQLAlchemy 2.0 (async), `asyncpg` | Persistent ticket/audit storage, dense cosine vector search, sparse lexical ranking, and RRF fusion |
+| **Security & Guardrails** | `PIIScrubber`, `InjectionGuard`, `OutputGuard`, Sliding-Window Rate Limiter | In-flight credential/PII redaction, prompt-injection quarantining, refund policy clamping, and API key auth |
+| **Testing, Evals & Telemetry** | `pytest`, `pytest-asyncio`, `aiosqlite`, Ruff, `run_evals.py`, `TokenTracker` | Unit/integration testing, golden-dataset CI quality gates, live p50/p95/p99 latency, and token cost accounting |
+| **Frontend** | React 18, Vite 5, Tailwind CSS 3, Axios, Lucide React | Responsive triage workspace, interactive Hybrid Search tester, and live observability dashboard modal |
+| **Infrastructure & CI/CD** | Docker, Docker Compose, GitHub Actions, Render, Vercel, Neon | Containerized local/prod parity, automated CI & AI eval PR gates, and cloud deployment |
 
 ---
 
